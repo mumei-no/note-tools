@@ -212,12 +212,17 @@ $(function () {
   // 指定がない場合はデフォルトの2アカウントを表示する
   // カンマ区切りで複数のユーザーも指定できる（例: ?user=a,b）
   const userParam = new URLSearchParams(location.search).get('user');
+
+  // フィードごとの色分け用パレット（Windows 98 の標準16色から）
+  const palette = ['#000080', '#008080', '#008000', '#800080', '#800000', '#808000'];
+  const withColor = (feed, i) => ({ ...feed, color: palette[i % palette.length] });
+
   const feeds = userParam
     ? userParam.split(',').map(s => s.trim()).filter(Boolean)
-        .map(id => ({ id, prefix: '📝' }))
+        .map((id, i) => withColor({ id, prefix: '📝' }, i))
     : [
-        { id: 'mumeino', prefix: '📝' },
-        { id: 'info', prefix: '📢' }
+        withColor({ id: 'mumeino', prefix: '📝' }, 0),
+        withColor({ id: 'info', prefix: '📢' }, 1)
       ];
 
   feeds.forEach(feed => {
@@ -234,7 +239,10 @@ $(function () {
           title: `${feed.prefix} ${item.title}`,
           start: new Date(item.pubDate),
           url: item.link,
-          allDay: true
+          allDay: true,
+          backgroundColor: feed.color,
+          borderColor: feed.color,
+          textColor: '#ffffff'
         });
       });
     });
