@@ -3,6 +3,12 @@
 note（note.com）の記事を使った、小さなブラウザ向けツールを集めたリポジトリです。
 いずれも単体のHTMLファイルが本体で、ブラウザで開いて使います。
 
+## 公開ページ（GitHub Pages）
+
+- [note 投稿カレンダー](https://mumei-no.github.io/note-tools/calendar.html)
+  - ユーザーを指定する場合: https://mumei-no.github.io/note-tools/calendar.html?user=mumeino
+- [note タイピング](https://mumei-no.github.io/note-tools/typing.html)
+
 ## ツール
 
 ### `calendar.html` — note 投稿カレンダー
@@ -11,6 +17,7 @@ note（note.com）の記事を使った、小さなブラウザ向けツール�
 - 記事をクリックするとモーダルが開き、note の記事へリンクします
 - 前月／次月／今月への移動と、文字サイズの切り替え（標準／大）ができます
 - FullCalendar、jQuery、98.css をCDNから読み込んでおり、表示は 98.css 風のウィンドウデザインです
+- URLパラメータ `?user=<ユーザー名>` で表示するユーザーを指定できます（カンマ区切りで複数指定も可）。指定がない場合は `mumeino` と `info` を表示します
 
 ### `typing.html` — note タイピング
 
