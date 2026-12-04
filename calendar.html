@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>note 投稿カレンダー</title>
 
   <!-- 98.css -->
@@ -21,8 +22,23 @@
       overflow: hidden;
     }
 
+    body > .window {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 16px);
+      height: calc(100dvh - 16px);
+    }
+
+    .window-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
     #calendar-wrapper {
-      height: calc(100vh - 170px);
+      flex: 1;
+      min-height: 0;
       padding: 4px;
     }
 
@@ -68,6 +84,51 @@
 
     .status-bar {
       margin-top: 6px;
+    }
+
+    /* モバイル対応：文字を大きく、ボタンをタップしやすく */
+    @media (max-width: 600px) {
+      .calendar-normal {
+        font-size: 17px;
+      }
+
+      .calendar-large {
+        font-size: 23px;
+      }
+
+      .fc-event {
+        font-size: 12px;
+      }
+
+      .title-bar-text {
+        font-size: 13px;
+      }
+
+      .current-month {
+        font-size: 15px;
+      }
+
+      .controls {
+        line-height: 2.2;
+      }
+
+      .controls button {
+        padding: 6px 10px;
+        font-size: 13px;
+      }
+
+      .controls input {
+        font-size: 16px;
+        padding: 4px;
+      }
+
+      .status-bar-field {
+        font-size: 12px;
+      }
+
+      #noteModal {
+        width: 92vw !important;
+      }
     }
   </style>
 </head>
