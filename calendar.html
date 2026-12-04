@@ -91,6 +91,10 @@
       |
       <button id="fontNormal">標準</button>
       <button id="fontLarge">大</button>
+      |
+      <label for="userInput">ユーザー名:</label>
+      <input type="text" id="userInput" placeholder="noteのユーザー名" size="14">
+      <button id="userGo">表示</button>
     </div>
 
     <!-- 年月表示 -->
@@ -176,6 +180,25 @@ $(function () {
     $('#calendar')
       .removeClass('calendar-large')
       .addClass('calendar-normal');
+  });
+
+  /* ユーザー名の指定（?user= と連動） */
+  const initialUser = new URLSearchParams(location.search).get('user') || '';
+  $('#userInput').val(initialUser);
+
+  const goUser = () => {
+    const v = $('#userInput').val().trim();
+    const url = new URL(location.href);
+    if (v) {
+      url.searchParams.set('user', v);
+    } else {
+      url.searchParams.delete('user');
+    }
+    location.href = url.toString();
+  };
+  $('#userGo').on('click', goUser);
+  $('#userInput').on('keydown', e => {
+    if (e.key === 'Enter') goUser();
   });
 
   $('#fontLarge').on('click', () => {
