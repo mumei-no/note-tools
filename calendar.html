@@ -185,10 +185,17 @@ $(function () {
   });
 
   /* RSS */
-  const feeds = [
-    { id: 'mumeino', prefix: '📝' },
-    { id: 'info', prefix: '📢' }
-  ];
+  // URLパラメータ ?user=<noteのユーザー名> で表示するユーザーを指定できる
+  // 指定がない場合はデフォルトの2アカウントを表示する
+  // カンマ区切りで複数のユーザーも指定できる（例: ?user=a,b）
+  const userParam = new URLSearchParams(location.search).get('user');
+  const feeds = userParam
+    ? userParam.split(',').map(s => s.trim()).filter(Boolean)
+        .map(id => ({ id, prefix: '📝' }))
+    : [
+        { id: 'mumeino', prefix: '📝' },
+        { id: 'info', prefix: '📢' }
+      ];
 
   feeds.forEach(feed => {
     const rssUrl = `https://note.com/${feed.id}/rss`;
