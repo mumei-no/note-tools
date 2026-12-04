@@ -170,6 +170,30 @@ $(function () {
 
   calendar.render();
 
+  /* 横フリック（スワイプ）で月移動：左フリックで次月、右フリックで前月 */
+  let touchStartX = null;
+  let touchStartY = null;
+  calendarEl.addEventListener('touchstart', e => {
+    const t = e.changedTouches[0];
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+  }, { passive: true });
+  calendarEl.addEventListener('touchend', e => {
+    if (touchStartX === null) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchStartX;
+    const dy = t.clientY - touchStartY;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) {
+        calendar.next();
+      } else {
+        calendar.prev();
+      }
+    }
+    touchStartX = null;
+    touchStartY = null;
+  }, { passive: true });
+
   $('#prevMonth').on('click', () => calendar.prev());
   $('#nextMonth').on('click', () => calendar.next());
   $('#today').on('click', () => calendar.today());
