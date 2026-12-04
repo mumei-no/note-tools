@@ -213,8 +213,8 @@ $(function () {
   // カンマ区切りで複数のユーザーも指定できる（例: ?user=a,b）
   const userParam = new URLSearchParams(location.search).get('user');
 
-  // フィードごとの色分け用パレット
-  const palette = ['#3788d8', '#e67e22', '#27ae60', '#8e44ad', '#c0392b', '#16a085'];
+  // フィードごとの色分け用パレット（Windows 98 の標準16色から）
+  const palette = ['#000080', '#008080', '#008000', '#800080', '#800000', '#808000'];
   const withColor = (feed, i) => ({ ...feed, color: palette[i % palette.length] });
 
   const feeds = userParam
