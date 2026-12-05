@@ -108,6 +108,21 @@
       }
 
       .fc-event {
+        font-size: 11px;
+      }
+
+      /* スマホではセルが狭く1行省略だと読めないため、2行まで折り返す */
+      .fc-event-title {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.25;
+      }
+
+      .fc-col-header-cell {
         font-size: 12px;
       }
 
@@ -307,7 +322,7 @@ $(function () {
     fixedWeekCount: false,
 
     datesSet(info) {
-      const date = info.start;
+      const date = info.view.currentStart;
       const year = date.getFullYear();
       const month = date.getMonth() + 1;
       $('#currentMonth').text(`${year}年 ${month}月`);
@@ -449,7 +464,7 @@ $(function () {
 
       res.items.forEach(item => {
         calendar.addEvent({
-          title: `${feed.prefix} ${item.title}`,
+          title: item.title,
           start: new Date(item.pubDate),
           url: item.link,
           allDay: true,
