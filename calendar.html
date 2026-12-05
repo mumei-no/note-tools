@@ -237,6 +237,24 @@
       left: 4px;
     }
 
+    body.theme-mac .title-bar-controls {
+      display: flex;
+      gap: 3px;
+    }
+
+    body.theme-mac #helpBtn {
+      order: 2;
+    }
+
+    body.theme-mac #helpBtn::after {
+      content: '?';
+      font-size: 9px;
+      line-height: 11px;
+      color: #333333;
+      display: block;
+      text-align: center;
+    }
+
     body.theme-mac .title-bar-controls button {
       background: #dddddd;
       border: 1px solid #666666;
@@ -294,6 +312,7 @@
   <div class="title-bar">
     <div class="title-bar-text">note 投稿カレンダー</div>
     <div class="title-bar-controls">
+      <button aria-label="Help" id="helpBtn"></button>
       <button aria-label="Close" onclick="document.body.innerHTML=''"></button>
     </div>
   </div>
@@ -315,8 +334,6 @@
       <span>テーマ:</span>
       <button id="theme98">Windows 98</button>
       <button id="themeMac">Mac OS 9</button>
-      |
-      <button id="helpBtn">？ 使い方</button>
     </div>
 
     <!-- 年月表示 -->
