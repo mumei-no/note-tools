@@ -305,7 +305,7 @@
 
     <!-- ステータスバー（時刻なし） -->
     <div class="status-bar">
-      <p class="status-bar-field">ready</p>
+      <p class="status-bar-field" id="statusText">ready</p>
     </div>
 
   </div>
@@ -345,6 +345,7 @@ $(function () {
 
   const calendar = new FullCalendar.Calendar(calendarEl, {
     initialView: 'dayGridMonth',
+    locale: 'ja',
     timeZone: 'local',
     headerToolbar: false,
     fixedWeekCount: false,
@@ -488,6 +489,24 @@ $(function () {
         withColor({ id: 'info', prefix: '📢' }, 0)
       ];
 
+  /* 読み込み状態をステータスバーに表示する */
+  let pendingFeeds = feeds.length;
+  let loadedEvents = 0;
+  const failedFeeds = [];
+  const updateStatus = () => {
+    const el = document.getElementById('statusText');
+    if (!el) return;
+    if (pendingFeeds > 0) {
+      el.textContent = '読み込み中…';
+    } else if (failedFeeds.length > 0) {
+      el.textContent =
+        `⚠ 取得できませんでした: ${failedFeeds.join(', ')}（表示 ${loadedEvents} 件）`;
+    } else {
+      el.textContent = `${loadedEvents} 件の記事を表示中`;
+    }
+  };
+  updateStatus();
+
   feeds.forEach(feed => {
     const rssUrl = `https://note.com/${feed.id}/rss`;
     const apiUrl =
@@ -496,7 +515,11 @@ $(function () {
       '&count=25'; // noteのRSSに入っている全件（最大25件）を取得する
 
     $.getJSON(apiUrl, function (res) {
-      if (!res.items) return;
+      if (!res.items) {
+        failedFeeds.push(feed.id);
+        return;
+      }
+      loadedEvents += res.items.length;
 
       res.items.forEach(item => {
         // rss2jsonのpubDateはUTC表記（タイムゾーン印なし）なので、UTCとして解釈する
@@ -526,6 +549,11 @@ $(function () {
           }
         });
       });
+    }).fail(function () {
+      failedFeeds.push(feed.id);
+    }).always(function () {
+      pendingFeeds--;
+      updateStatus();
     });
   });
 
