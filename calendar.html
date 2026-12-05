@@ -441,7 +441,8 @@ $(function () {
     const rssUrl = `https://note.com/${feed.id}/rss`;
     const apiUrl =
       'https://api.rss2json.com/v1/api.json?rss_url=' +
-      encodeURIComponent(rssUrl);
+      encodeURIComponent(rssUrl) +
+      '&count=25'; // noteのRSSに入っている全件（最大25件）を取得する
 
     $.getJSON(apiUrl, function (res) {
       if (!res.items) return;
