@@ -357,6 +357,11 @@ $(function () {
       $('#currentMonth').text(`${year}年 ${month}月`);
     },
 
+    eventDidMount(info) {
+      // 省略されたタイトルをマウスオーバーで全文表示する
+      info.el.title = info.event.title;
+    },
+
     eventClick(info) {
       info.jsEvent.preventDefault();
 
@@ -409,12 +414,34 @@ $(function () {
   $('#today').on('click', () => calendar.today());
   $('#modalClose').on('click', () => modal.hide());
 
-  /* 文字サイズ切り替え */
-  $('#fontNormal').on('click', () => {
-    $('#calendar')
-      .removeClass('calendar-large')
-      .addClass('calendar-normal');
+  /* Escキーでも閉じる */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && modal.is(':visible')) modal.hide();
   });
+
+  /* モーダルの外側クリックでも閉じる（開いたクリック自体は除く） */
+  document.addEventListener('click', e => {
+    if (!modal.is(':visible')) return;
+    if (e.target.closest('#noteModal')) return;
+    if (e.target.closest('.fc-event')) return;
+    modal.hide();
+  });
+
+  /* 文字サイズ切り替え（選択は保存する） */
+  const applyFontSize = (size) => {
+    $('#calendar')
+      .toggleClass('calendar-large', size === 'large')
+      .toggleClass('calendar-normal', size !== 'large');
+    try {
+      localStorage.setItem('calendar-font-size', size);
+    } catch (e) { /* 保存できない環境では無視 */ }
+  };
+  let savedFontSize = 'normal';
+  try {
+    savedFontSize = localStorage.getItem('calendar-font-size') || 'normal';
+  } catch (e) { /* 取得できない環境ではデフォルト */ }
+  applyFontSize(savedFontSize);
+  $('#fontNormal').on('click', () => applyFontSize('normal'));
 
   /* ユーザー名の指定（?user= と連動） */
   const initialUser = new URLSearchParams(location.search).get('user') || '';
@@ -468,11 +495,7 @@ $(function () {
   $('#theme98').on('click', () => applyTheme('98'));
   $('#themeMac').on('click', () => applyTheme('mac'));
 
-  $('#fontLarge').on('click', () => {
-    $('#calendar')
-      .removeClass('calendar-normal')
-      .addClass('calendar-large');
-  });
+  $('#fontLarge').on('click', () => applyFontSize('large'));
 
   /* RSS */
   // URLパラメータ ?user=<noteのユーザー名> で表示するユーザーを指定できる
