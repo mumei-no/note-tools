@@ -465,7 +465,9 @@ $(function () {
       res.items.forEach(item => {
         calendar.addEvent({
           title: item.title,
-          start: new Date(item.pubDate),
+          // rss2jsonのpubDateはUTC表記（タイムゾーン印なし）なので、UTCとして解釈する
+          // そのまま読むと日本時間扱いになり、朝9時前の記事が前日にずれる
+          start: new Date(item.pubDate.replace(' ', 'T') + 'Z'),
           url: item.link,
           allDay: true,
           backgroundColor: feedColor(feed.colorIndex),
