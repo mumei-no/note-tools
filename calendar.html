@@ -146,6 +146,88 @@
         width: 92vw !important;
       }
     }
+    /* ===== Mac OS 9（Platinum）風テーマ ===== */
+    body.theme-mac {
+      background: #6699cc;
+    }
+
+    body.theme-mac .window {
+      background: #dddddd;
+      box-shadow: 0 0 0 1px #666666, 2px 2px 6px rgba(0, 0, 0, 0.4);
+      border-radius: 0 0 6px 6px;
+      padding: 0;
+    }
+
+    body.theme-mac .title-bar {
+      background: repeating-linear-gradient(
+        to bottom,
+        #eeeeee 0px, #eeeeee 2px,
+        #cccccc 2px, #cccccc 3px
+      );
+      border-bottom: 1px solid #666666;
+      justify-content: center;
+      position: relative;
+    }
+
+    body.theme-mac .title-bar-text {
+      color: #000000;
+      background: #dddddd;
+      padding: 0 10px;
+    }
+
+    body.theme-mac .title-bar-controls {
+      position: absolute;
+      left: 4px;
+    }
+
+    body.theme-mac .title-bar-controls button {
+      background: #dddddd;
+      border: 1px solid #666666;
+      border-radius: 3px;
+      box-shadow: none;
+      width: 13px;
+      height: 13px;
+      min-width: 0;
+      min-height: 0;
+      padding: 0;
+    }
+
+    body.theme-mac button {
+      background: #dddddd;
+      border: 1px solid #666666;
+      border-radius: 10px;
+      box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #aaaaaa;
+      color: #000000;
+      padding: 2px 12px;
+    }
+
+    body.theme-mac button:active {
+      background: #999999;
+      color: #ffffff;
+    }
+
+    body.theme-mac input {
+      border: 1px solid #666666;
+      box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.25);
+      border-radius: 0;
+    }
+
+    body.theme-mac #calendar {
+      border: 1px solid #666666;
+      box-shadow: none;
+    }
+
+    body.theme-mac .current-month {
+      background: #dddddd;
+      border: 1px solid #999999;
+      box-shadow: inset 1px 1px 0 #ffffff;
+      border-radius: 3px;
+    }
+
+    body.theme-mac .status-bar-field {
+      border: 1px solid #999999;
+      box-shadow: inset 1px 1px 0 #ffffff;
+    }
   </style>
 </head>
 
@@ -172,6 +254,10 @@
       <label for="userInput">ユーザー名:</label>
       <input type="text" id="userInput" placeholder="noteのユーザー名" size="14">
       <button id="userGo">表示</button>
+      |
+      <span>テーマ:</span>
+      <button id="theme98">Windows 98</button>
+      <button id="themeMac">Mac OS 9</button>
     </div>
 
     <!-- 年月表示 -->
@@ -301,6 +387,21 @@ $(function () {
   $('#userInput').on('keydown', e => {
     if (e.key === 'Enter') goUser();
   });
+
+  /* テーマ切り替え（98 / Mac OS 9） */
+  const applyTheme = name => {
+    document.body.classList.toggle('theme-mac', name === 'mac');
+    try {
+      localStorage.setItem('calendar-theme', name);
+    } catch (e) { /* 保存できない環境では無視 */ }
+  };
+  let savedTheme = '98';
+  try {
+    savedTheme = localStorage.getItem('calendar-theme') || '98';
+  } catch (e) { /* 取得できない環境ではデフォルト */ }
+  applyTheme(savedTheme);
+  $('#theme98').on('click', () => applyTheme('98'));
+  $('#themeMac').on('click', () => applyTheme('mac'));
 
   $('#fontLarge').on('click', () => {
     $('#calendar')
