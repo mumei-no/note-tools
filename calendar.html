@@ -389,8 +389,26 @@ $(function () {
   });
 
   /* テーマ切り替え（98 / Mac OS 9） */
+  // テーマごとのイベント色パレット
+  const themePalettes = {
+    '98': ['#000080', '#008080', '#008000', '#800080', '#800000', '#808000'],
+    mac: ['#3366cc', '#e67e22', '#d9a404', '#2e9e4f', '#7d4fa6', '#808080']
+  };
+  let currentTheme = '98';
+  const feedColor = index =>
+    themePalettes[currentTheme][index % themePalettes[currentTheme].length];
+
   const applyTheme = name => {
+    currentTheme = name;
     document.body.classList.toggle('theme-mac', name === 'mac');
+    // すでに表示中のイベントの色もテーマに合わせて変える
+    calendar.getEvents().forEach(ev => {
+      const i = ev.extendedProps.colorIndex;
+      if (typeof i === 'number') {
+        ev.setProp('backgroundColor', feedColor(i));
+        ev.setProp('borderColor', feedColor(i));
+      }
+    });
     try {
       localStorage.setItem('calendar-theme', name);
     } catch (e) { /* 保存できない環境では無視 */ }
@@ -415,9 +433,7 @@ $(function () {
   // カンマ区切りで複数のユーザーも指定できる（例: ?user=a,b）
   const userParam = new URLSearchParams(location.search).get('user');
 
-  // フィードごとの色分け用パレット（Windows 98 の標準16色から）
-  const palette = ['#000080', '#008080', '#008000', '#800080', '#800000', '#808000'];
-  const withColor = (feed, i) => ({ ...feed, color: palette[i % palette.length] });
+  const withColor = (feed, i) => ({ ...feed, colorIndex: i });
 
   const feeds = userParam
     ? userParam.split(',').map(s => s.trim()).filter(Boolean)
@@ -442,9 +458,10 @@ $(function () {
           start: new Date(item.pubDate),
           url: item.link,
           allDay: true,
-          backgroundColor: feed.color,
-          borderColor: feed.color,
-          textColor: '#ffffff'
+          backgroundColor: feedColor(feed.colorIndex),
+          borderColor: feedColor(feed.colorIndex),
+          textColor: '#ffffff',
+          extendedProps: { colorIndex: feed.colorIndex }
         });
       });
     });
