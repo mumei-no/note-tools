@@ -119,6 +119,27 @@
       display: none;
     }
 
+    #helpModal {
+      position: fixed;
+      top: 8%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1001;
+      display: none;
+      width: min(360px, 92vw);
+      max-height: 84vh;
+      overflow: auto;
+    }
+
+    #helpModal .window-body {
+      line-height: 1.6;
+    }
+
+    #helpModal ul {
+      padding-left: 18px;
+      margin: 4px 0 10px;
+    }
+
     .status-bar {
       margin-top: 6px;
     }
@@ -294,6 +315,8 @@
       <span>テーマ:</span>
       <button id="theme98">Windows 98</button>
       <button id="themeMac">Mac OS 9</button>
+      |
+      <button id="helpBtn">？ 使い方</button>
     </div>
 
     <!-- 年月表示 -->
@@ -328,6 +351,35 @@
         ▶ noteで記事を開く
       </a>
     </p>
+  </div>
+</div>
+
+<!-- 使い方・クレジット -->
+<div class="window" id="helpModal">
+  <div class="title-bar">
+    <div class="title-bar-text">使い方・クレジット</div>
+    <div class="title-bar-controls">
+      <button aria-label="Close" id="helpClose"></button>
+    </div>
+  </div>
+  <div class="window-body">
+    <p><strong>使い方</strong></p>
+    <ul>
+      <li>「◀ 前月」「次月 ▶」ボタンか、横フリックで月を移動できます</li>
+      <li>記事をタップすると、投稿者・公開時刻・本文の抜粋が出ます</li>
+      <li>ユーザー名に note のIDを入れて「表示」を押すと、その人のカレンダーになります。カンマ区切りで複数指定もできます（例: info,mumeino）</li>
+      <li>テーマ（Windows 98 / Mac OS 9）と文字サイズは自動で保存されます</li>
+      <li>イベントの色は、ユーザーごとの色分けです</li>
+    </ul>
+    <p><strong>クレジット</strong></p>
+    <ul>
+      <li>記事データ: note 公式RSS（最新25件）</li>
+      <li>RSS変換: rss2json</li>
+      <li>カレンダー表示: FullCalendar（MIT License）</li>
+      <li>Windows 98風デザイン: 98.css（MIT License）</li>
+      <li>ライブラリ: jQuery（MIT License）</li>
+      <li>制作: mumei-no（note-tools）</li>
+    </ul>
   </div>
 </div>
 
@@ -413,6 +465,20 @@ $(function () {
   $('#nextMonth').on('click', () => calendar.next());
   $('#today').on('click', () => calendar.today());
   $('#modalClose').on('click', () => modal.hide());
+
+  /* 使い方モーダル */
+  const helpModal = $('#helpModal');
+  $('#helpBtn').on('click', () => helpModal.show());
+  $('#helpClose').on('click', () => helpModal.hide());
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && helpModal.is(':visible')) helpModal.hide();
+  });
+  document.addEventListener('click', e => {
+    if (!helpModal.is(':visible')) return;
+    if (e.target.closest('#helpModal')) return;
+    if (e.target.closest('#helpBtn')) return;
+    helpModal.hide();
+  });
 
   /* Escキーでも閉じる */
   document.addEventListener('keydown', e => {
