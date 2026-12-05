@@ -22,14 +22,15 @@
       overflow: hidden;
     }
 
-    body > .window {
+    /* メインウィンドウだけに適用する（モーダルに効くと縦に伸びてしまうため） */
+    #mainWindow {
       display: flex;
       flex-direction: column;
       height: calc(100vh - 16px);
       height: calc(100dvh - 16px);
     }
 
-    .window-body {
+    #mainWindow .window-body {
       display: flex;
       flex-direction: column;
       flex: 1;
@@ -84,6 +85,17 @@
     }
 
     /* モーダル */
+    #modalTitle {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.3;
+    }
+
     #noteModal {
       position: fixed;
       top: 20%;
@@ -243,7 +255,7 @@
 
 <body>
 
-<div class="window" style="margin:8px;">
+<div class="window" id="mainWindow" style="margin:8px;">
   <div class="title-bar">
     <div class="title-bar-text">note 投稿カレンダー</div>
     <div class="title-bar-controls">
@@ -332,8 +344,10 @@ $(function () {
       info.jsEvent.preventDefault();
 
       $('#modalTitle').text(info.event.title);
+      const d = info.event.start;
+      const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
       $('#modalDate').text(
-        info.event.start.toLocaleString('ja-JP')
+        `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${weekdays[d.getDay()]}）`
       );
       $('#modalLink').attr('href', info.event.url);
 
