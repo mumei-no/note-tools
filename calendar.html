@@ -37,6 +37,51 @@
       min-height: 0;
     }
 
+    /* 閉じた後に残るデスクトップアイコン */
+    #desktopIcon {
+      display: none;
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      width: 80px;
+      text-align: center;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    #desktopIcon .iconGlyph {
+      font-size: 32px;
+      line-height: 1.2;
+    }
+
+    #desktopIcon .iconLabel {
+      color: #ffffff;
+      font-size: 11px;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+      padding: 1px 2px;
+    }
+
+    #desktopIcon.selected .iconLabel {
+      background: #000080;
+      outline: 1px dotted #ffffff;
+    }
+
+    /* Macテーマではデスクトップアイコンは右側、ラベルは黒字 */
+    body.theme-mac #desktopIcon {
+      left: auto;
+      right: 16px;
+    }
+
+    body.theme-mac #desktopIcon .iconLabel {
+      color: #000000;
+      text-shadow: none;
+    }
+
+    body.theme-mac #desktopIcon.selected .iconLabel {
+      background: #999999;
+      outline: none;
+    }
+
     #calendar-wrapper {
       flex: 1;
       min-height: 0;
@@ -308,12 +353,18 @@
 
 <body>
 
+<!-- 閉じた後に残るデスクトップアイコン -->
+<div id="desktopIcon" title="ダブルクリックで開く">
+  <div class="iconGlyph">🗓️</div>
+  <div class="iconLabel">note 投稿カレンダー</div>
+</div>
+
 <div class="window" id="mainWindow" style="margin:8px;">
   <div class="title-bar">
     <div class="title-bar-text">note 投稿カレンダー</div>
     <div class="title-bar-controls">
       <button aria-label="Help" id="helpBtn"></button>
-      <button aria-label="Close" onclick="document.body.innerHTML=''"></button>
+      <button aria-label="Close" id="closeBtn"></button>
     </div>
   </div>
 
@@ -482,6 +533,28 @@ $(function () {
   $('#nextMonth').on('click', () => calendar.next());
   $('#today').on('click', () => calendar.today());
   $('#modalClose').on('click', () => modal.hide());
+
+  /* ×でウィンドウを閉じ、デスクトップアイコンから開き直せるようにする */
+  const mainWindowEl = document.getElementById('mainWindow');
+  const desktopIcon = document.getElementById('desktopIcon');
+  const openWindow = () => {
+    desktopIcon.style.display = 'none';
+    desktopIcon.classList.remove('selected');
+    mainWindowEl.style.display = '';
+    calendar.updateSize();
+  };
+  $('#closeBtn').on('click', () => {
+    mainWindowEl.style.display = 'none';
+    desktopIcon.style.display = 'block';
+  });
+  desktopIcon.addEventListener('click', () => {
+    if (desktopIcon.classList.contains('selected')) {
+      openWindow();
+    } else {
+      desktopIcon.classList.add('selected');
+    }
+  });
+  desktopIcon.addEventListener('dblclick', openWindow);
 
   /* 使い方モーダル */
   const helpModal = $('#helpModal');
