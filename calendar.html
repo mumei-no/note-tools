@@ -8,6 +8,11 @@
   <!-- 98.css -->
   <link rel="stylesheet" href="https://unpkg.com/98.css" />
 
+  <!-- 日本語ドットフォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+
   <!-- FullCalendar -->
   <link
     href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css"
@@ -15,6 +20,16 @@
   >
 
   <style>
+    /* 98テーマでは日本語もピクセル風に（英数字は98.cssのフォントが優先） */
+    body:not(.theme-mac),
+    body:not(.theme-mac) button,
+    body:not(.theme-mac) input,
+    body:not(.theme-mac) select,
+    body:not(.theme-mac) textarea,
+    body:not(.theme-mac) .fc {
+      font-family: 'Pixelated MS Sans Serif', 'DotGothic16', Arial, sans-serif;
+    }
+
     html, body {
       height: 100%;
       margin: 0;
