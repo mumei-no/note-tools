@@ -30,6 +30,15 @@
       font-family: 'Pixelated MS Sans Serif', 'DotGothic16', Arial, sans-serif;
     }
 
+    /* イベントの文字には直接指定する（継承まかせだと端末によって別フォントに落ちるため）。
+       日本語が確実にドットになるよう DotGothic16 を先頭に置く */
+    body:not(.theme-mac) .fc-event,
+    body:not(.theme-mac) .fc-event-main,
+    body:not(.theme-mac) .fc-event-title {
+      font-family: 'DotGothic16', 'Pixelated MS Sans Serif', Arial, sans-serif;
+      font-weight: 400;
+    }
+
     html, body {
       height: 100%;
       margin: 0;
