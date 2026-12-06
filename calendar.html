@@ -39,6 +39,15 @@
       font-weight: 400;
     }
 
+    /* 太字の日本語は DotGothic16 に太字が無いため別フォントに落ちてしまう。
+       タイトルバーや曜日見出しなど太字になる場所は、太字を外してドットに統一する */
+    body:not(.theme-mac) .title-bar-text,
+    body:not(.theme-mac) .fc th,
+    body:not(.theme-mac) strong,
+    body:not(.theme-mac) b {
+      font-weight: 400;
+    }
+
     html, body {
       height: 100%;
       margin: 0;
