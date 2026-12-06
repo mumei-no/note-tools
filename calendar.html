@@ -384,7 +384,7 @@
     <ul>
       <li>「◀ 前月」「次月 ▶」ボタンか、横フリックで月を移動できます</li>
       <li>記事をタップすると、投稿者・公開時刻・本文の抜粋が出ます</li>
-      <li>ユーザー名に note のIDを入れて「表示」を押すと、その人のカレンダーになります。カンマ区切りで複数指定もできます（例: info,mumeino）</li>
+      <li>ユーザー名に note のIDを入れて「表示」を押すと、その人のカレンダーになります。カンマ区切りで複数指定もできます（最大10人まで。例: info,mumeino）</li>
       <li>テーマ（Windows 98 / Mac OS 9）と文字サイズは自動で保存されます</li>
       <li>イベントの色は、ユーザーごとの色分けです</li>
     </ul>
@@ -583,13 +583,14 @@ $(function () {
   /* RSS */
   // URLパラメータ ?user=<noteのユーザー名> で表示するユーザーを指定できる
   // 指定がない場合はデフォルトで info のみを表示する
-  // カンマ区切りで複数のユーザーも指定できる（例: ?user=a,b）
+  // カンマ区切りで複数のユーザーも指定できる（例: ?user=a,b）。上限は10人
   const userParam = new URLSearchParams(location.search).get('user');
 
   const withColor = (feed, i) => ({ ...feed, colorIndex: i });
 
   const feeds = userParam
     ? userParam.split(',').map(s => s.trim()).filter(Boolean)
+        .slice(0, 10) // 同時に表示するユーザーは最大10人まで
         .map((id, i) => withColor({ id, prefix: '📝' }, i))
     : [
         withColor({ id: 'info', prefix: '📢' }, 0)
