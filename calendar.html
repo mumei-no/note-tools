@@ -59,6 +59,18 @@
       font-weight: 400;
     }
 
+    /* ラベル・曜日見出し・ステータスバーも直接指定する。
+       label と table は 98.css が独自フォントを直接指定していて継承が届かず、
+       span や p は継承まかせだと Android で別フォントに落ちることがあるため */
+    body:not(.theme-mac) label,
+    body:not(.theme-mac) .controls,
+    body:not(.theme-mac) .fc table,
+    body:not(.theme-mac) .fc th,
+    body:not(.theme-mac) .status-bar-field,
+    body:not(.theme-mac) #currentMonth {
+      font-family: 'DotGothic16', 'Pixelated MS Sans Serif', Arial, sans-serif;
+    }
+
     html, body {
       height: 100%;
       margin: 0;
