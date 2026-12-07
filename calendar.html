@@ -20,7 +20,16 @@
   >
 
   <style>
-    /* 98テーマでは日本語もピクセル風に（英数字は98.cssのフォントが優先） */
+    /* ===== 98テーマのフォント（ここに集約） =====
+       方針: 日本語は DotGothic16 でドット表示にする。
+       - 全体の基本指定では英数字に 98.css のピクセルフォントを優先し、
+         日本語は DotGothic16 に回す
+       - 継承まかせだと Android で別フォントに落ちる要素と、98.css が独自
+         フォントを直接指定している要素（label / table）には、DotGothic16 を
+         先頭にして直接指定する
+       - DotGothic16 には太字が無いので、太字になる要素は太字を外す */
+
+    /* 全体の基本指定 */
     body:not(.theme-mac),
     body:not(.theme-mac) button,
     body:not(.theme-mac) input,
@@ -30,38 +39,15 @@
       font-family: 'Pixelated MS Sans Serif', 'DotGothic16', Arial, sans-serif;
     }
 
-    /* イベントの文字には直接指定する（継承まかせだと端末によって別フォントに落ちるため）。
-       日本語が確実にドットになるよう DotGothic16 を先頭に置く */
+    /* 直接指定（日本語を確実にドットにする） */
     body:not(.theme-mac) .fc-event,
     body:not(.theme-mac) .fc-event-main,
-    body:not(.theme-mac) .fc-event-title {
-      font-family: 'DotGothic16', 'Pixelated MS Sans Serif', Arial, sans-serif;
-      font-weight: 400;
-    }
-
-    /* 太字の日本語は DotGothic16 に太字が無いため別フォントに落ちてしまう。
-       タイトルバーや曜日見出しなど太字になる場所は、太字を外してドットに統一する */
-    body:not(.theme-mac) .title-bar-text,
-    body:not(.theme-mac) .fc th,
-    body:not(.theme-mac) strong,
-    body:not(.theme-mac) b {
-      font-weight: 400;
-    }
-
-    /* タイトルバーとモーダル内の文章は、継承まかせだと Android で別フォントに
-       落ちることがあるため、イベント文字と同じく直接指定する */
+    body:not(.theme-mac) .fc-event-title,
     body:not(.theme-mac) .title-bar-text,
     body:not(.theme-mac) #modalDate,
     body:not(.theme-mac) #modalMeta,
     body:not(.theme-mac) #modalExcerpt,
-    body:not(.theme-mac) #helpModal .window-body {
-      font-family: 'DotGothic16', 'Pixelated MS Sans Serif', Arial, sans-serif;
-      font-weight: 400;
-    }
-
-    /* ラベル・曜日見出し・ステータスバーも直接指定する。
-       label と table は 98.css が独自フォントを直接指定していて継承が届かず、
-       span や p は継承まかせだと Android で別フォントに落ちることがあるため */
+    body:not(.theme-mac) #helpModal .window-body,
     body:not(.theme-mac) label,
     body:not(.theme-mac) .controls,
     body:not(.theme-mac) .fc table,
@@ -69,6 +55,21 @@
     body:not(.theme-mac) .status-bar-field,
     body:not(.theme-mac) #currentMonth {
       font-family: 'DotGothic16', 'Pixelated MS Sans Serif', Arial, sans-serif;
+    }
+
+    /* 太字を外す（太字の日本語は別フォントに落ちてしまうため） */
+    body:not(.theme-mac) .fc-event,
+    body:not(.theme-mac) .fc-event-main,
+    body:not(.theme-mac) .fc-event-title,
+    body:not(.theme-mac) .title-bar-text,
+    body:not(.theme-mac) #modalDate,
+    body:not(.theme-mac) #modalMeta,
+    body:not(.theme-mac) #modalExcerpt,
+    body:not(.theme-mac) #helpModal .window-body,
+    body:not(.theme-mac) .fc th,
+    body:not(.theme-mac) strong,
+    body:not(.theme-mac) b {
+      font-weight: 400;
     }
 
     html, body {
