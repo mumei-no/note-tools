@@ -48,6 +48,17 @@
       font-weight: 400;
     }
 
+    /* タイトルバーとモーダル内の文章は、継承まかせだと Android で別フォントに
+       落ちることがあるため、イベント文字と同じく直接指定する */
+    body:not(.theme-mac) .title-bar-text,
+    body:not(.theme-mac) #modalDate,
+    body:not(.theme-mac) #modalMeta,
+    body:not(.theme-mac) #modalExcerpt,
+    body:not(.theme-mac) #helpModal .window-body {
+      font-family: 'DotGothic16', 'Pixelated MS Sans Serif', Arial, sans-serif;
+      font-weight: 400;
+    }
+
     html, body {
       height: 100%;
       margin: 0;
