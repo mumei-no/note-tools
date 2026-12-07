@@ -1,1 +1,801 @@
-404: Not Found
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>note 投稿カレンダー</title>
+
+  <!-- 98.css -->
+  <link rel="stylesheet" href="https://unpkg.com/98.css" />
+
+  <!-- 日本語ドットフォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+
+  <!-- FullCalendar -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css"
+    rel="stylesheet"
+  >
+
+  <style>
+    /* 98テーマでは日本語もピクセル風に（英数字は98.cssのフォントが優先） */
+    body:not(.theme-mac),
+    body:not(.theme-mac) button,
+    body:not(.theme-mac) input,
+    body:not(.theme-mac) select,
+    body:not(.theme-mac) textarea,
+    body:not(.theme-mac) .fc {
+      font-family: 'Pixelated MS Sans Serif', 'DotGothic16', Arial, sans-serif;
+    }
+
+    /* イベントの文字には直接指定する（継承まかせだと端末によって別フォントに落ちるため）。
+       日本語が確実にドットになるよう DotGothic16 を先頭に置く */
+    body:not(.theme-mac) .fc-event,
+    body:not(.theme-mac) .fc-event-main,
+    body:not(.theme-mac) .fc-event-title {
+      font-family: 'DotGothic16', 'Pixelated MS Sans Serif', Arial, sans-serif;
+      font-weight: 400;
+    }
+
+    /* 太字の日本語は DotGothic16 に太字が無いため別フォントに落ちてしまう。
+       タイトルバーや曜日見出しなど太字になる場所は、太字を外してドットに統一する */
+    body:not(.theme-mac) .title-bar-text,
+    body:not(.theme-mac) .fc th,
+    body:not(.theme-mac) strong,
+    body:not(.theme-mac) b {
+      font-weight: 400;
+    }
+
+    /* タイトルバーとモーダル内の文章は、継承まかせだと Android で別フォントに
+       落ちることがあるため、イベント文字と同じく直接指定する */
+    body:not(.theme-mac) .title-bar-text,
+    body:not(.theme-mac) #modalDate,
+    body:not(.theme-mac) #modalMeta,
+    body:not(.theme-mac) #modalExcerpt,
+    body:not(.theme-mac) #desktopIcon .iconLabel,
+    body:not(.theme-mac) #helpModal .window-body {
+      font-family: 'DotGothic16', 'Pixelated MS Sans Serif', Arial, sans-serif;
+      font-weight: 400;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: #008080;
+      overflow: hidden;
+    }
+
+    /* メインウィンドウだけに適用する（モーダルに効くと縦に伸びてしまうため） */
+    #mainWindow {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 16px);
+      height: calc(100dvh - 16px);
+    }
+
+    #mainWindow .window-body {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* 閉じた後に残るデスクトップアイコン */
+    #desktopIcon {
+      display: none;
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      width: 80px;
+      text-align: center;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    #desktopIcon .iconGlyph {
+      font-size: 32px;
+      line-height: 1.2;
+    }
+
+    #desktopIcon .iconLabel {
+      color: #ffffff;
+      font-size: 11px;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+      padding: 1px 2px;
+    }
+
+    #desktopIcon.selected .iconLabel {
+      background: #000080;
+      outline: 1px dotted #ffffff;
+    }
+
+    /* Macテーマではデスクトップアイコンは右側、ラベルは黒字 */
+    body.theme-mac #desktopIcon {
+      left: auto;
+      right: 16px;
+    }
+
+    body.theme-mac #desktopIcon .iconLabel {
+      color: #000000;
+      text-shadow: none;
+    }
+
+    body.theme-mac #desktopIcon.selected .iconLabel {
+      background: #999999;
+      outline: none;
+    }
+
+    #calendar-wrapper {
+      flex: 1;
+      min-height: 0;
+      padding: 4px;
+    }
+
+    #calendar {
+      height: 100%;
+      background: white;
+      border: 2px inset #c0c0c0;
+      padding: 4px;
+    }
+
+    .controls {
+      margin-bottom: 6px;
+    }
+
+    /* 年月表示 */
+    .current-month {
+      margin: 4px 0;
+      padding: 2px 6px;
+      background: #c0c0c0;
+      border: 2px inset #fff;
+      font-size: 12px;
+      display: inline-block;
+    }
+
+    /* 文字サイズ切り替え */
+    .calendar-normal {
+      font-size: 14px;
+    }
+
+    .calendar-large {
+      font-size: 20px;
+    }
+
+    /* イベントのタイトルは1行で、はみ出す分は「…」で省略する */
+    .fc-daygrid-event {
+      white-space: nowrap;
+    }
+
+    .fc-event-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* モーダル */
+    #modalExcerpt {
+      font-size: 12px;
+      line-height: 1.6;
+      background: #ffffff;
+      border: 2px inset #c0c0c0;
+      padding: 6px;
+      margin: 6px 0;
+    }
+
+    body.theme-mac #modalExcerpt {
+      border: 1px solid #999999;
+      box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    #modalTitle {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.3;
+    }
+
+    #noteModal {
+      position: fixed;
+      top: 20%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: none;
+    }
+
+    #helpModal {
+      position: fixed;
+      top: 8%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1001;
+      display: none;
+      width: min(360px, 92vw);
+      max-height: 84vh;
+      overflow: auto;
+    }
+
+    #helpModal .window-body {
+      line-height: 1.6;
+    }
+
+    #helpModal ul {
+      padding-left: 18px;
+      margin: 4px 0 10px;
+    }
+
+    .status-bar {
+      margin-top: 6px;
+    }
+
+    /* モバイル対応：文字を大きく、ボタンをタップしやすく */
+    @media (max-width: 600px) {
+      .calendar-normal {
+        font-size: 17px;
+      }
+
+      .calendar-large {
+        font-size: 23px;
+      }
+
+      .fc-event {
+        font-size: 13px;
+      }
+
+      /* スマホではセルが狭く1行省略だと読めないため、2行まで折り返す */
+      .fc-event-title {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.25;
+      }
+
+      .fc-col-header-cell {
+        font-size: 12px;
+      }
+
+      .title-bar-text {
+        font-size: 13px;
+      }
+
+      .current-month {
+        font-size: 15px;
+      }
+
+      .controls {
+        line-height: 2.2;
+      }
+
+      .controls button {
+        padding: 6px 10px;
+        font-size: 13px;
+      }
+
+      .controls input {
+        font-size: 16px;
+        padding: 4px;
+      }
+
+      .status-bar-field {
+        font-size: 12px;
+      }
+
+      #noteModal {
+        width: 92vw !important;
+      }
+    }
+    /* ===== Mac OS 9（Platinum）風テーマ ===== */
+    /* MacテーマではフォントもMac OS 9風（Charcoal/Geneva系＋和文ゴシック）にする */
+    body.theme-mac,
+    body.theme-mac button,
+    body.theme-mac input,
+    body.theme-mac select,
+    body.theme-mac textarea,
+    body.theme-mac .fc {
+      font-family: 'Charcoal', 'Geneva', 'Verdana',
+        'Hiragino Kaku Gothic ProN', 'Hiragino Sans',
+        'Yu Gothic', 'Noto Sans JP', sans-serif;
+    }
+
+    body.theme-mac {
+      background: #6699cc;
+    }
+
+    body.theme-mac .window {
+      background: #dddddd;
+      box-shadow: 0 0 0 1px #666666, 2px 2px 6px rgba(0, 0, 0, 0.4);
+      border-radius: 0 0 6px 6px;
+      padding: 0;
+    }
+
+    body.theme-mac .title-bar {
+      background: repeating-linear-gradient(
+        to bottom,
+        #eeeeee 0px, #eeeeee 2px,
+        #cccccc 2px, #cccccc 3px
+      );
+      border-bottom: 1px solid #666666;
+      justify-content: center;
+      position: relative;
+    }
+
+    body.theme-mac .title-bar-text {
+      color: #000000;
+      background: #dddddd;
+      padding: 0 10px;
+    }
+
+    body.theme-mac .title-bar-controls {
+      position: absolute;
+      left: 4px;
+    }
+
+    body.theme-mac .title-bar-controls {
+      display: flex;
+      gap: 3px;
+    }
+
+    body.theme-mac #helpBtn {
+      order: 2;
+    }
+
+    body.theme-mac #helpBtn::after {
+      content: '?';
+      font-size: 9px;
+      line-height: 11px;
+      color: #333333;
+      display: block;
+      text-align: center;
+    }
+
+    body.theme-mac .title-bar-controls button {
+      background: #dddddd;
+      border: 1px solid #666666;
+      border-radius: 3px;
+      box-shadow: none;
+      width: 13px;
+      height: 13px;
+      min-width: 0;
+      min-height: 0;
+      padding: 0;
+    }
+
+    body.theme-mac button {
+      background: #dddddd;
+      border: 1px solid #666666;
+      border-radius: 10px;
+      box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 #aaaaaa;
+      color: #000000;
+      padding: 2px 12px;
+    }
+
+    body.theme-mac button:active {
+      background: #999999;
+      color: #ffffff;
+    }
+
+    body.theme-mac input {
+      border: 1px solid #666666;
+      box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.25);
+      border-radius: 0;
+    }
+
+    body.theme-mac #calendar {
+      border: 1px solid #666666;
+      box-shadow: none;
+    }
+
+    body.theme-mac .current-month {
+      background: #dddddd;
+      border: 1px solid #999999;
+      box-shadow: inset 1px 1px 0 #ffffff;
+      border-radius: 3px;
+    }
+
+    body.theme-mac .status-bar-field {
+      border: 1px solid #999999;
+      box-shadow: inset 1px 1px 0 #ffffff;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- 閉じた後に残るデスクトップアイコン -->
+<div id="desktopIcon" title="ダブルクリックで開く">
+  <div class="iconGlyph">🗓️</div>
+  <div class="iconLabel">note 投稿カレンダー</div>
+</div>
+
+<div class="window" id="mainWindow" style="margin:8px;">
+  <div class="title-bar">
+    <div class="title-bar-text">note 投稿カレンダー</div>
+    <div class="title-bar-controls">
+      <button aria-label="Help" id="helpBtn"></button>
+      <button aria-label="Close" id="closeBtn"></button>
+    </div>
+  </div>
+
+  <div class="window-body">
+
+    <div class="controls">
+      <button id="prevMonth">◀ 前月</button>
+      <button id="today">今月</button>
+      <button id="nextMonth">次月 ▶</button>
+      |
+      <button id="fontNormal">標準</button>
+      <button id="fontLarge">大</button>
+      |
+      <label for="userInput">ユーザー名:</label>
+      <input type="text" id="userInput" placeholder="noteのユーザー名" size="14">
+      <button id="userGo">表示</button>
+      |
+      <span>テーマ:</span>
+      <button id="theme98">Windows 98</button>
+      <button id="themeMac">Mac OS 9</button>
+    </div>
+
+    <!-- 年月表示 -->
+    <div class="current-month" id="currentMonth"></div>
+
+    <div id="calendar-wrapper">
+      <div id="calendar" class="calendar-normal"></div>
+    </div>
+
+    <!-- ステータスバー（時刻なし） -->
+    <div class="status-bar">
+      <p class="status-bar-field" id="statusText">ready</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- モーダル -->
+<div class="window" id="noteModal" style="width:300px;">
+  <div class="title-bar">
+    <div class="title-bar-text" id="modalTitle"></div>
+    <div class="title-bar-controls">
+      <button aria-label="Close" id="modalClose"></button>
+    </div>
+  </div>
+  <div class="window-body">
+    <p id="modalDate" style="font-size:12px; margin-bottom:2px;"></p>
+    <p id="modalMeta" style="font-size:12px; margin-top:0;"></p>
+    <p id="modalExcerpt"></p>
+    <p>
+      <a id="modalLink" href="#" target="_blank">
+        ▶ noteで記事を開く
+      </a>
+    </p>
+  </div>
+</div>
+
+<!-- 使い方・クレジット -->
+<div class="window" id="helpModal">
+  <div class="title-bar">
+    <div class="title-bar-text">使い方・クレジット</div>
+    <div class="title-bar-controls">
+      <button aria-label="Close" id="helpClose"></button>
+    </div>
+  </div>
+  <div class="window-body">
+    <p><strong>使い方</strong></p>
+    <ul>
+      <li>「◀ 前月」「次月 ▶」ボタンか、横フリックで月を移動できます</li>
+      <li>記事をタップすると、投稿者・公開時刻・本文の抜粋が出ます</li>
+      <li>ユーザー名に note のIDを入れて「表示」を押すと、その人のカレンダーになります。カンマ区切りで複数指定もできます（最大10人まで。例: info,mumeino）</li>
+      <li>テーマ（Windows 98 / Mac OS 9）と文字サイズは自動で保存されます</li>
+      <li>イベントの色は、ユーザーごとの色分けです</li>
+    </ul>
+    <p><strong>クレジット</strong></p>
+    <ul>
+      <li>記事データ: note 公式RSS（最新25件）</li>
+      <li>RSS変換: rss2json</li>
+      <li>カレンダー表示: FullCalendar（MIT License）</li>
+      <li>Windows 98風デザイン: 98.css（MIT License）</li>
+      <li>ライブラリ: jQuery（MIT License）</li>
+      <li>制作: mumei-no（note-tools）</li>
+    </ul>
+  </div>
+</div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!-- FullCalendar -->
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+
+<script>
+$(function () {
+
+  const calendarEl = document.getElementById('calendar');
+  const modal = $('#noteModal');
+
+  const calendar = new FullCalendar.Calendar(calendarEl, {
+    initialView: 'dayGridMonth',
+    locale: 'ja',
+    timeZone: 'local',
+    headerToolbar: false,
+    fixedWeekCount: false,
+
+    datesSet(info) {
+      const date = info.view.currentStart;
+      const year = date.getFullYear();
+      const month = date.getMonth() + 1;
+      $('#currentMonth').text(`${year}年 ${month}月`);
+    },
+
+    eventDidMount(info) {
+      // 省略されたタイトルをマウスオーバーで全文表示する
+      info.el.title = info.event.title;
+    },
+
+    eventClick(info) {
+      info.jsEvent.preventDefault();
+
+      $('#modalTitle').text(info.event.title);
+      const d = info.event.start;
+      const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+      $('#modalDate').text(
+        `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${weekdays[d.getDay()]}）`
+      );
+      const xp = info.event.extendedProps || {};
+      const meta = [];
+      if (xp.authorName) meta.push(`投稿者: ${xp.authorName}`);
+      if (xp.timeLabel) meta.push(`${xp.timeLabel} 公開`);
+      $('#modalMeta').text(meta.join(' ／ '));
+      $('#modalExcerpt').text(xp.excerpt || '').toggle(!!xp.excerpt);
+      $('#modalLink').attr('href', info.event.url);
+
+      modal.show();
+    }
+  });
+
+  calendar.render();
+
+  /* 横フリック（スワイプ）で月移動：左フリックで次月、右フリックで前月 */
+  let touchStartX = null;
+  let touchStartY = null;
+  calendarEl.addEventListener('touchstart', e => {
+    const t = e.changedTouches[0];
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+  }, { passive: true });
+  calendarEl.addEventListener('touchend', e => {
+    if (touchStartX === null) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchStartX;
+    const dy = t.clientY - touchStartY;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) {
+        calendar.next();
+      } else {
+        calendar.prev();
+      }
+    }
+    touchStartX = null;
+    touchStartY = null;
+  }, { passive: true });
+
+  $('#prevMonth').on('click', () => calendar.prev());
+  $('#nextMonth').on('click', () => calendar.next());
+  $('#today').on('click', () => calendar.today());
+  $('#modalClose').on('click', () => modal.hide());
+
+  /* ×でウィンドウを閉じ、デスクトップアイコンから開き直せるようにする */
+  const mainWindowEl = document.getElementById('mainWindow');
+  const desktopIcon = document.getElementById('desktopIcon');
+  const openWindow = () => {
+    desktopIcon.style.display = 'none';
+    desktopIcon.classList.remove('selected');
+    mainWindowEl.style.display = '';
+    calendar.updateSize();
+  };
+  $('#closeBtn').on('click', () => {
+    mainWindowEl.style.display = 'none';
+    desktopIcon.style.display = 'block';
+  });
+  desktopIcon.addEventListener('click', () => {
+    if (desktopIcon.classList.contains('selected')) {
+      openWindow();
+    } else {
+      desktopIcon.classList.add('selected');
+    }
+  });
+  desktopIcon.addEventListener('dblclick', openWindow);
+
+  /* 使い方モーダル */
+  const helpModal = $('#helpModal');
+  $('#helpBtn').on('click', () => helpModal.show());
+  $('#helpClose').on('click', () => helpModal.hide());
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && helpModal.is(':visible')) helpModal.hide();
+  });
+  document.addEventListener('click', e => {
+    if (!helpModal.is(':visible')) return;
+    if (e.target.closest('#helpModal')) return;
+    if (e.target.closest('#helpBtn')) return;
+    helpModal.hide();
+  });
+
+  /* Escキーでも閉じる */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && modal.is(':visible')) modal.hide();
+  });
+
+  /* モーダルの外側クリックでも閉じる（開いたクリック自体は除く） */
+  document.addEventListener('click', e => {
+    if (!modal.is(':visible')) return;
+    if (e.target.closest('#noteModal')) return;
+    if (e.target.closest('.fc-event')) return;
+    modal.hide();
+  });
+
+  /* 文字サイズ切り替え（選択は保存する） */
+  const applyFontSize = (size) => {
+    $('#calendar')
+      .toggleClass('calendar-large', size === 'large')
+      .toggleClass('calendar-normal', size !== 'large');
+    try {
+      localStorage.setItem('calendar-font-size', size);
+    } catch (e) { /* 保存できない環境では無視 */ }
+  };
+  let savedFontSize = 'normal';
+  try {
+    savedFontSize = localStorage.getItem('calendar-font-size') || 'normal';
+  } catch (e) { /* 取得できない環境ではデフォルト */ }
+  applyFontSize(savedFontSize);
+  $('#fontNormal').on('click', () => applyFontSize('normal'));
+
+  /* ユーザー名の指定（?user= と連動） */
+  const initialUser = new URLSearchParams(location.search).get('user') || '';
+  $('#userInput').val(initialUser);
+
+  const goUser = () => {
+    const v = $('#userInput').val().trim();
+    const url = new URL(location.href);
+    if (v) {
+      url.searchParams.set('user', v);
+    } else {
+      url.searchParams.delete('user');
+    }
+    location.href = url.toString();
+  };
+  $('#userGo').on('click', goUser);
+  $('#userInput').on('keydown', e => {
+    if (e.key === 'Enter') goUser();
+  });
+
+  /* テーマ切り替え（98 / Mac OS 9） */
+  // テーマごとのイベント色パレット
+  const themePalettes = {
+    '98': ['#000080', '#008080', '#008000', '#800080', '#800000', '#808000'],
+    mac: ['#3366cc', '#e67e22', '#d9a404', '#2e9e4f', '#7d4fa6', '#808080']
+  };
+  let currentTheme = '98';
+  const feedColor = index =>
+    themePalettes[currentTheme][index % themePalettes[currentTheme].length];
+
+  const applyTheme = name => {
+    currentTheme = name;
+    document.body.classList.toggle('theme-mac', name === 'mac');
+    // すでに表示中のイベントの色もテーマに合わせて変える
+    calendar.getEvents().forEach(ev => {
+      const i = ev.extendedProps.colorIndex;
+      if (typeof i === 'number') {
+        ev.setProp('backgroundColor', feedColor(i));
+        ev.setProp('borderColor', feedColor(i));
+      }
+    });
+    try {
+      localStorage.setItem('calendar-theme', name);
+    } catch (e) { /* 保存できない環境では無視 */ }
+  };
+  let savedTheme = '98';
+  try {
+    savedTheme = localStorage.getItem('calendar-theme') || '98';
+  } catch (e) { /* 取得できない環境ではデフォルト */ }
+  applyTheme(savedTheme);
+  $('#theme98').on('click', () => applyTheme('98'));
+  $('#themeMac').on('click', () => applyTheme('mac'));
+
+  $('#fontLarge').on('click', () => applyFontSize('large'));
+
+  /* RSS */
+  // URLパラメータ ?user=<noteのユーザー名> で表示するユーザーを指定できる
+  // 指定がない場合はデフォルトで info のみを表示する
+  // カンマ区切りで複数のユーザーも指定できる（例: ?user=a,b）。上限は10人
+  const userParam = new URLSearchParams(location.search).get('user');
+
+  const withColor = (feed, i) => ({ ...feed, colorIndex: i });
+
+  const feeds = userParam
+    ? userParam.split(',').map(s => s.trim()).filter(Boolean)
+        .slice(0, 10) // 同時に表示するユーザーは最大10人まで
+        .map((id, i) => withColor({ id, prefix: '📝' }, i))
+    : [
+        withColor({ id: 'info', prefix: '📢' }, 0)
+      ];
+
+  /* 読み込み状態をステータスバーに表示する */
+  let pendingFeeds = feeds.length;
+  let loadedEvents = 0;
+  const failedFeeds = [];
+  const updateStatus = () => {
+    const el = document.getElementById('statusText');
+    if (!el) return;
+    if (pendingFeeds > 0) {
+      el.textContent = '読み込み中…';
+    } else if (failedFeeds.length > 0) {
+      el.textContent =
+        `⚠ 取得できませんでした: ${failedFeeds.join(', ')}（表示 ${loadedEvents} 件）`;
+    } else {
+      el.textContent = `${loadedEvents} 件の記事を表示中`;
+    }
+  };
+  updateStatus();
+
+  feeds.forEach(feed => {
+    const rssUrl = `https://note.com/${feed.id}/rss`;
+    const apiUrl =
+      'https://api.rss2json.com/v1/api.json?rss_url=' +
+      encodeURIComponent(rssUrl) +
+      '&count=25'; // noteのRSSに入っている全件（最大25件）を取得する
+
+    $.getJSON(apiUrl, function (res) {
+      if (!res.items) {
+        failedFeeds.push(feed.id);
+        return;
+      }
+      loadedEvents += res.items.length;
+
+      res.items.forEach(item => {
+        // rss2jsonのpubDateはUTC表記（タイムゾーン印なし）なので、UTCとして解釈する
+        const pubDate = new Date(item.pubDate.replace(' ', 'T') + 'Z');
+        const timeLabel =
+          `${pubDate.getHours()}:${String(pubDate.getMinutes()).padStart(2, '0')}`;
+        // 本文HTMLからタグを除いた抜粋を作る
+        const excerptText = $('<div>').html(item.description || '')
+          .text().replace(/\s+/g, ' ').trim();
+        const excerpt = excerptText.length > 120
+          ? excerptText.slice(0, 120) + '…'
+          : excerptText;
+
+        calendar.addEvent({
+          title: item.title,
+          start: pubDate,
+          url: item.link,
+          allDay: true,
+          backgroundColor: feedColor(feed.colorIndex),
+          borderColor: feedColor(feed.colorIndex),
+          textColor: '#ffffff',
+          extendedProps: {
+            colorIndex: feed.colorIndex,
+            authorName: (res.feed && res.feed.title) || feed.id,
+            timeLabel,
+            excerpt
+          }
+        });
+      });
+    }).fail(function () {
+      failedFeeds.push(feed.id);
+    }).always(function () {
+      pendingFeeds--;
+      updateStatus();
+    });
+  });
+
+});
+</script>
+
+</body>
+</html>
