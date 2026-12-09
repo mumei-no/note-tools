@@ -67,6 +67,7 @@
     body:not(.theme-mac) .fc table,
     body:not(.theme-mac) .fc th,
     body:not(.theme-mac) .status-bar-field,
+    body:not(.theme-mac) #legend,
     body:not(.theme-mac) #currentMonth {
       font-family: 'DotGothic16', 'Pixelated MS Sans Serif', Arial, sans-serif;
     }
@@ -239,6 +240,24 @@
     #helpModal ul {
       padding-left: 18px;
       margin: 4px 0 10px;
+    }
+
+    /* ユーザー色の凡例 */
+    #legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 12px;
+      margin-top: 6px;
+      font-size: 12px;
+    }
+
+    .legend-chip {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border: 1px solid #7b7b7b;
+      margin-right: 4px;
+      vertical-align: -1px;
     }
 
     .status-bar {
@@ -461,6 +480,9 @@
     <div id="calendar-wrapper">
       <div id="calendar" class="calendar-normal"></div>
     </div>
+
+    <!-- ユーザー色の凡例 -->
+    <div id="legend"></div>
 
     <!-- ステータスバー（時刻なし） -->
     <div class="status-bar">
@@ -693,6 +715,7 @@ $(function () {
     mac: ['#3366cc', '#e67e22', '#d9a404', '#2e9e4f', '#7d4fa6', '#808080']
   };
   let currentTheme = '98';
+  let feedsReady = false;
   const feedColor = index =>
     themePalettes[currentTheme][index % themePalettes[currentTheme].length];
 
@@ -707,6 +730,8 @@ $(function () {
         ev.setProp('borderColor', feedColor(i));
       }
     });
+    // 凡例の色もテーマに合わせて描き直す
+    if (feedsReady) renderLegend();
     try {
       localStorage.setItem('calendar-theme', name);
     } catch (e) { /* 保存できない環境では無視 */ }
@@ -736,6 +761,24 @@ $(function () {
     : [
         withColor({ id: 'info', prefix: '📢' }, 0)
       ];
+
+  /* ユーザー色の凡例を表示する（色は現在のテーマに合わせる） */
+  function renderLegend() {
+    const el = document.getElementById('legend');
+    if (!el) return;
+    el.innerHTML = '';
+    feeds.forEach(feed => {
+      const item = document.createElement('span');
+      const chip = document.createElement('span');
+      chip.className = 'legend-chip';
+      chip.style.backgroundColor = feedColor(feed.colorIndex);
+      item.appendChild(chip);
+      item.appendChild(document.createTextNode(feed.id));
+      el.appendChild(item);
+    });
+  }
+  feedsReady = true;
+  renderLegend();
 
   /* 読み込み状態をステータスバーに表示する */
   let pendingFeeds = feeds.length;
