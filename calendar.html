@@ -264,6 +264,12 @@
       margin-top: 6px;
     }
 
+    /* ステータスバー右端の更新ボタン */
+    #reloadBtn {
+      flex: none;
+      margin-left: 6px;
+    }
+
     /* モバイル対応：文字を大きく、ボタンをタップしやすく */
     @media (max-width: 600px) {
       .calendar-normal {
@@ -487,6 +493,7 @@
     <!-- ステータスバー（時刻なし） -->
     <div class="status-bar">
       <p class="status-bar-field" id="statusText">ready</p>
+      <button id="reloadBtn" type="button">更新</button>
     </div>
 
   </div>
@@ -703,6 +710,9 @@ $(function () {
     }
     location.href = url.toString();
   };
+  /* 更新ボタン：ページを再読み込みして最新の投稿を取り直す */
+  $('#reloadBtn').on('click', () => location.reload());
+
   $('#userGo').on('click', goUser);
   $('#userInput').on('keydown', e => {
     if (e.key === 'Enter') goUser();
