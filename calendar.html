@@ -13,11 +13,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 
-  <!-- FullCalendar -->
-  <link
-    href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css"
-    rel="stylesheet"
-  >
+  <!-- FullCalendar v7（CSSは自動注入されないため skeleton + classicテーマ + パレットを読み込む） -->
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/skeleton.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/themes/classic/theme.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/themes/classic/palette.css" rel="stylesheet">
 
   <style>
     /* 98テーマでは日本語もピクセル風に（英数字は98.cssのフォントが優先） */
@@ -26,15 +25,15 @@
     body:not(.theme-mac) input,
     body:not(.theme-mac) select,
     body:not(.theme-mac) textarea,
-    body:not(.theme-mac) .fc {
+    body:not(.theme-mac) #calendar {
       font-family: 'Pixelated MS Sans Serif', 'DotGothic16', Arial, sans-serif;
     }
 
     /* イベントの文字には直接指定する（継承まかせだと端末によって別フォントに落ちるため）。
        日本語が確実にドットになるよう DotGothic16 を先頭に置く */
-    body:not(.theme-mac) .fc-event,
-    body:not(.theme-mac) .fc-event-main,
-    body:not(.theme-mac) .fc-event-title {
+    body:not(.theme-mac) .note-event,
+    body:not(.theme-mac) .note-event-inner,
+    body:not(.theme-mac) .note-event-title {
       font-family: 'DotGothic16', 'Pixelated MS Sans Serif', Arial, sans-serif;
       font-weight: 400;
     }
@@ -42,7 +41,8 @@
     /* 太字の日本語は DotGothic16 に太字が無いため別フォントに落ちてしまう。
        タイトルバーや曜日見出しなど太字になる場所は、太字を外してドットに統一する */
     body:not(.theme-mac) .title-bar-text,
-    body:not(.theme-mac) .fc th,
+    body:not(.theme-mac) .note-day-header,
+    body:not(.theme-mac) .note-day-header-inner,
     body:not(.theme-mac) strong,
     body:not(.theme-mac) b {
       font-weight: 400;
@@ -64,8 +64,9 @@
        span や p は継承まかせだと Android で別フォントに落ちることがあるため */
     body:not(.theme-mac) label,
     body:not(.theme-mac) .controls,
-    body:not(.theme-mac) .fc table,
-    body:not(.theme-mac) .fc th,
+    body:not(.theme-mac) .note-day-header,
+    body:not(.theme-mac) .note-day-header-inner,
+    body:not(.theme-mac) .note-day-number,
     body:not(.theme-mac) .status-bar-field,
     body:not(.theme-mac) #legend,
     body:not(.theme-mac) #currentMonth {
@@ -176,11 +177,25 @@
     }
 
     /* イベントのタイトルは1行で、はみ出す分は「…」で省略する */
-    .fc-daygrid-event {
+    .note-event {
       white-space: nowrap;
+      /* v6の .fc-event { font-size: .85em } 相当。文字サイズ切り替えに追従させる */
+      font-size: 0.85em;
     }
 
-    .fc-event-title {
+    .note-event-inner,
+    .note-event-title {
+      font-size: inherit;
+    }
+
+    /* 曜日見出し・日付の数字も文字サイズ切り替えに追従させる
+       （classicテーマ既定の固定サイズを継承に戻す） */
+    .note-day-header-inner,
+    .note-day-number {
+      font-size: inherit;
+    }
+
+    .note-event-title {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -280,12 +295,12 @@
         font-size: 23px;
       }
 
-      .fc-event {
+      .note-event {
         font-size: 13px;
       }
 
       /* スマホではセルが狭く1行省略だと読めないため、2行まで折り返す */
-      .fc-event-title {
+      .note-event-title {
         display: -webkit-box;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
@@ -295,7 +310,7 @@
         line-height: 1.25;
       }
 
-      .fc-col-header-cell {
+      .note-day-header {
         font-size: 12px;
       }
 
@@ -336,7 +351,7 @@
     body.theme-mac input,
     body.theme-mac select,
     body.theme-mac textarea,
-    body.theme-mac .fc {
+    body.theme-mac #calendar {
       font-family: 'Charcoal', 'Geneva', 'Verdana',
         'Hiragino Kaku Gothic ProN', 'Hiragino Sans',
         'Yu Gothic', 'Noto Sans JP', sans-serif;
@@ -551,8 +566,12 @@
 <!-- jQuery -->
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
-<!-- FullCalendar -->
-<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+<!-- FullCalendar v7（all/global.js が標準プラグインを、themes/classic/global.js が
+     classicテーマを、locales/ja/global.js が日本語ロケールをそれぞれ登録する。
+     temporal-polyfill はグローバルバンドルに含まれるため別途読み込みは不要） -->
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/all/global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/themes/classic/global.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@7.1.5/locales/ja/global.js"></script>
 
 <script>
 $(function () {
@@ -566,6 +585,20 @@ $(function () {
     timeZone: 'local',
     headerToolbar: false,
     fixedWeekCount: false,
+    height: '100%', // 親（#calendar）の高さいっぱいに広げる
+
+    /* v7では .fc-* クラス名が生成名になりCSSセレクタが効かないため、
+       スタイル用フックで独自クラスを付けてそちらを対象にする */
+    eventClass: 'note-event',
+    eventInnerClass: 'note-event-inner',
+    eventTitleClass: 'note-event-title',
+    rowEventClass: 'note-event',
+    rowEventInnerClass: 'note-event-inner',
+    rowEventTitleClass: 'note-event-title',
+    dayHeaderClass: 'note-day-header',
+    dayHeaderInnerClass: 'note-day-header-inner',
+    dayCellClass: 'note-day-cell',
+    dayCellTopInnerClass: 'note-day-number',
 
     datesSet(info) {
       const date = info.view.currentStart;
@@ -676,7 +709,7 @@ $(function () {
   document.addEventListener('click', e => {
     if (!modal.is(':visible')) return;
     if (e.target.closest('#noteModal')) return;
-    if (e.target.closest('.fc-event')) return;
+    if (e.target.closest('.note-event')) return;
     modal.hide();
   });
 
@@ -736,8 +769,7 @@ $(function () {
     calendar.getEvents().forEach(ev => {
       const i = ev.extendedProps.colorIndex;
       if (typeof i === 'number') {
-        ev.setProp('backgroundColor', feedColor(i));
-        ev.setProp('borderColor', feedColor(i));
+        ev.setProp('color', feedColor(i));
       }
     });
     // 凡例の色もテーマに合わせて描き直す
@@ -839,9 +871,8 @@ $(function () {
           start: pubDate,
           url: item.link,
           allDay: true,
-          backgroundColor: feedColor(feed.colorIndex),
-          borderColor: feedColor(feed.colorIndex),
-          textColor: '#ffffff',
+          color: feedColor(feed.colorIndex),
+          contrastColor: '#ffffff',
           extendedProps: {
             colorIndex: feed.colorIndex,
             authorName: (res.feed && res.feed.title) || feed.id,
