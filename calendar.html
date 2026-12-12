@@ -167,13 +167,9 @@
       display: inline-block;
     }
 
-    /* 文字サイズ切り替え */
+    /* 文字サイズ切り替え（A−/A＋で段階的に拡大・縮小する） */
     .calendar-normal {
-      font-size: 14px;
-    }
-
-    .calendar-large {
-      font-size: 20px;
+      font-size: calc(14px * var(--font-scale, 1));
     }
 
     /* イベントのタイトルは1行で、はみ出す分は「…」で省略する */
@@ -288,15 +284,11 @@
     /* モバイル対応：文字を大きく、ボタンをタップしやすく */
     @media (max-width: 600px) {
       .calendar-normal {
-        font-size: 17px;
-      }
-
-      .calendar-large {
-        font-size: 23px;
+        font-size: calc(17px * var(--font-scale, 1));
       }
 
       .note-event {
-        font-size: 11px;
+        font-size: calc(11px * var(--font-scale, 1));
       }
 
       /* スマホではセルが狭く1行省略だと読めないため、3行まで折り返す */
@@ -483,8 +475,8 @@
       <button id="today">今月</button>
       <button id="nextMonth">次月 ▶</button>
       |
-      <button id="fontNormal">標準</button>
-      <button id="fontLarge">大</button>
+      <button id="fontSmaller" title="文字を小さくする">A−</button>
+      <button id="fontBigger" title="文字を大きくする">A＋</button>
       |
       <label for="userInput">ユーザー名:</label>
       <input type="text" id="userInput" placeholder="noteのユーザー名" size="14">
@@ -713,21 +705,37 @@ $(function () {
     modal.hide();
   });
 
-  /* 文字サイズ切り替え（選択は保存する） */
-  const applyFontSize = (size) => {
-    $('#calendar')
-      .toggleClass('calendar-large', size === 'large')
-      .toggleClass('calendar-normal', size !== 'large');
+  /* 文字サイズ切り替え（A−/A＋で段階的に、選択は保存する） */
+  const FONT_SCALES = [0.8, 0.9, 1, 1.15, 1.3, 1.45];
+  const FONT_DEFAULT_STEP = 2; /* 倍率1 */
+  let fontStep = FONT_DEFAULT_STEP;
+  try {
+    const saved = localStorage.getItem('calendar-font-size');
+    if (saved === 'large') {
+      fontStep = FONT_SCALES.length - 1; /* 旧「大」からの移行 */
+    } else if (saved !== null && saved !== 'normal') {
+      const n = parseInt(saved, 10);
+      if (!Number.isNaN(n)) {
+        fontStep = Math.min(FONT_SCALES.length - 1, Math.max(0, n));
+      }
+    }
+  } catch (e) { /* 取得できない環境ではデフォルト */ }
+  const applyFontSize = () => {
+    document.getElementById('calendar')
+      .style.setProperty('--font-scale', FONT_SCALES[fontStep]);
+    $('#fontSmaller').prop('disabled', fontStep === 0);
+    $('#fontBigger').prop('disabled', fontStep === FONT_SCALES.length - 1);
     try {
-      localStorage.setItem('calendar-font-size', size);
+      localStorage.setItem('calendar-font-size', String(fontStep));
     } catch (e) { /* 保存できない環境では無視 */ }
   };
-  let savedFontSize = 'normal';
-  try {
-    savedFontSize = localStorage.getItem('calendar-font-size') || 'normal';
-  } catch (e) { /* 取得できない環境ではデフォルト */ }
-  applyFontSize(savedFontSize);
-  $('#fontNormal').on('click', () => applyFontSize('normal'));
+  applyFontSize();
+  $('#fontSmaller').on('click', () => {
+    if (fontStep > 0) { fontStep--; applyFontSize(); }
+  });
+  $('#fontBigger').on('click', () => {
+    if (fontStep < FONT_SCALES.length - 1) { fontStep++; applyFontSize(); }
+  });
 
   /* ユーザー名の指定（?user= と連動） */
   const initialUser = new URLSearchParams(location.search).get('user') || '';
@@ -786,7 +794,6 @@ $(function () {
   $('#theme98').on('click', () => applyTheme('98'));
   $('#themeMac').on('click', () => applyTheme('mac'));
 
-  $('#fontLarge').on('click', () => applyFontSize('large'));
 
   /* RSS */
   // URLパラメータ ?user=<noteのユーザー名> で表示するユーザーを指定できる
