@@ -179,8 +179,8 @@
     /* イベントのタイトルは1行で、はみ出す分は「…」で省略する */
     .note-event {
       white-space: nowrap;
-      /* v6の .fc-event { font-size: .85em } 相当。文字サイズ切り替えに追従させる */
-      font-size: 0.85em;
+      /* 記事名は少し小さめに。文字サイズ切り替えに追従させる */
+      font-size: 0.72em;
     }
 
     .note-event-inner,
@@ -296,15 +296,15 @@
       }
 
       .note-event {
-        font-size: 13px;
+        font-size: 11px;
       }
 
-      /* スマホではセルが狭く1行省略だと読めないため、2行まで折り返す */
+      /* スマホではセルが狭く1行省略だと読めないため、3行まで折り返す */
       .note-event-title {
         display: -webkit-box;
         -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        line-clamp: 2;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
         white-space: normal;
         overflow-wrap: anywhere;
         line-height: 1.25;
