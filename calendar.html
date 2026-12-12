@@ -167,7 +167,7 @@
       display: inline-block;
     }
 
-    /* 文字サイズ切り替え（A−/A＋で段階的に拡大・縮小する） */
+    /* 文字サイズ切り替え（あ−/あ＋で段階的に拡大・縮小する） */
     .calendar-normal {
       font-size: calc(14px * var(--font-scale, 1));
     }
@@ -475,8 +475,8 @@
       <button id="today">今月</button>
       <button id="nextMonth">次月 ▶</button>
       |
-      <button id="fontSmaller" title="文字を小さくする">A−</button>
-      <button id="fontBigger" title="文字を大きくする">A＋</button>
+      <button id="fontSmaller" title="文字を小さくする">あ−</button>
+      <button id="fontBigger" title="文字を大きくする">あ＋</button>
       |
       <label for="userInput">ユーザー名:</label>
       <input type="text" id="userInput" placeholder="noteのユーザー名" size="14">
@@ -705,7 +705,7 @@ $(function () {
     modal.hide();
   });
 
-  /* 文字サイズ切り替え（A−/A＋で段階的に、選択は保存する） */
+  /* 文字サイズ切り替え（あ−/あ＋で段階的に、選択は保存する） */
   const FONT_SCALES = [0.8, 0.9, 1, 1.15, 1.3, 1.45];
   const FONT_DEFAULT_STEP = 2; /* 倍率1 */
   let fontStep = FONT_DEFAULT_STEP;
